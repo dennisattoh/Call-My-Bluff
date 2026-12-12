@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Call My Bluff</title>
 <meta name="claude:search" content="A family card game like Top Trumps with three decks: countries, animals and football legends. On your turn you pick a stat from your top card, such as population, top speed or World Cup goals, and the highest number wins everyone's cards. Play by passing one phone around, or on several phones that join with a four-letter code. Picture cards with coloured bars on an ocean-blue game table.">
+<meta name="theme-color" content="#0d4f73">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -813,6 +817,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code-in')$('#b-join').click()});
 updRoom();render();
+if(!INSIDE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
