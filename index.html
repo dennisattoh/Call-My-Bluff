@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call My Bluff</title>
+<meta name="claude:search" content="A family card game like Top Trumps with three decks: countries, animals and football legends. On your turn you pick a stat from your top card, such as population, top speed or World Cup goals, and the highest number wins everyone's cards. Play by passing one phone around, or on several phones that join with a four-letter code. Picture cards with coloured bars on an ocean-blue game table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sea:#0d4f73;--deep:#093b57;--foam:#eaf6fb;--soft:#a9cfe2;--ink:#17222c;--paper:#fff;--line:#e5eaee;--coral:#ff7a59;--coral-ink:#2a1008;--hd:'Baloo 2',ui-rounded,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--sea)}
+body{margin:0;background:var(--sea);color:var(--foam);font:16px/1.5 Nunito,system-ui,sans-serif;min-height:100vh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--hd);line-height:1.05;margin:0;font-weight:800}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:480px;margin:0 auto;padding:14px 16px 48px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:10px 20px;border-radius:16px;border:0;background:var(--coral);color:var(--coral-ink);font-weight:800;font-size:18px;width:100%;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--foam);box-shadow:inset 0 0 0 2px rgba(234,246,251,.45)}
+.btn:disabled{background:rgba(255,255,255,.12);color:var(--soft);box-shadow:none;cursor:default}
+.stack{display:grid;gap:10px}
+.kick{margin:0 0 4px;color:var(--soft);font-weight:800;font-size:14px}
+.hint{color:var(--soft);margin:6px 0 14px}
+.lnk{background:none;border:0;color:var(--soft);text-decoration:underline;padding:8px 4px;min-height:44px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--deep);border-radius:99px;padding:4px 12px;font-weight:800;font-size:14px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section id="v-home" class="view">
+<style>
+.top{display:flex;justify-content:flex-end;min-height:8px}
+.fan{position:relative;height:226px;margin:4px auto 0;max-width:360px}
+.mini{position:absolute;left:50%;top:16px;width:156px;margin-left:-78px;background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 14px 30px rgba(0,0,0,.32);overflow:hidden;transform-origin:50% 130%}
+.mini:nth-child(1){transform:rotate(-15deg) translateX(-34px)}
+.mini:nth-child(2){transform:translateY(-8px);z-index:2}
+.mini:nth-child(3){transform:rotate(15deg) translateX(34px)}
+.mh{background:var(--rc);color:#fff;padding:8px 10px;display:flex;align-items:center;gap:8px;font-family:var(--hd);font-weight:800;font-size:18px;line-height:1}
+.mh span{font-size:30px}
+.mini ul{list-style:none;margin:0;padding:6px 10px 10px;font-size:12px}
+.mini li{padding:4px 0;border-bottom:1px solid var(--line);display:grid;gap:3px}
+.mini li div{display:flex;justify-content:space-between;gap:6px}
+.mini li b{font-weight:800}
+.mini i{display:block;height:5px;border-radius:5px;background:var(--rc)}
+.title{font-size:52px;text-align:center;margin-top:4px}
+.sub{text-align:center;margin:6px auto 16px;max-width:32ch;color:var(--soft);font-size:17px}
+.decks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.decks button{border:0;border-radius:16px;background:var(--deep);padding:10px 4px 8px;display:grid;justify-items:center;gap:1px;min-height:92px;line-height:1.15}
+.decks .dp{font-size:30px;line-height:1.1}
+.decks b{font-weight:800;font-size:15px}
+.decks small{color:var(--soft);font-size:12px}
+.decks button[aria-checked=true]{background:#fff;color:var(--ink);box-shadow:0 0 0 3px var(--coral)}
+.decks button[aria-checked=true] small{color:#5b6b78}
+.how{margin-top:22px;background:var(--deep);border-radius:16px;padding:4px 16px}
+.how summary{font-weight:800;min-height:48px;display:flex;align-items:center;cursor:pointer}
+.how ol{margin:0 0 14px;padding-left:20px}
+.how li{margin:6px 0}
+.src{font-size:13px;color:var(--soft);margin-top:18px}
+.src p{margin:0 0 8px}
+</style>
+<div class="top"><claude-share></claude-share></div>
+<div class="fan" aria-hidden="true">
+ <div class="mini" style="--rc:#7d4fd0"><div class="mh"><span>🇧🇷</span>Brazil</div><ul><li><div><b>World Cups</b>23</div><i style="width:100%"></i></li><li><div><b>Population</b>211 million</div><i style="width:91%"></i></li><li><div><b>Neighbours</b>10</div><i style="width:94%"></i></li></ul></div>
+ <div class="mini" style="--rc:#b8561b"><div class="mh"><span>🦁</span>Lion</div><ul><li><div><b>Danger</b>9/10</div><i style="width:93%"></i></li><li><div><b>Top speed</b>80 km/h</div><i style="width:89%"></i></li><li><div><b>Weight</b>190 kg</div><i style="width:72%"></i></li></ul></div>
+ <div class="mini" style="--rc:#d23f4a"><div class="mh"><span>🇧🇷</span>Pelé</div><ul><li><div><b>World Cup goals</b>12</div><i style="width:93%"></i></li><li><div><b>Goals for country</b>77</div><i style="width:93%"></i></li><li><div><b>World Cups</b>4</div><i style="width:88%"></i></li></ul></div>
+</div>
+<h1 class="title">Call My Bluff</h1>
+<p class="sub">Pick a stat, beat everyone's card, win their cards.</p>
+<div class="decks" role="radiogroup" aria-label="Choose a deck" id="decks"></div>
+<div class="stack">
+ <button class="btn" id="b-resume" hidden>Resume game</button>
+ <button class="btn" id="b-local">Play on this phone</button>
+ <button class="btn ghost" id="b-online">Play on several phones</button>
+</div>
+<details class="how">
+ <summary>How to play</summary>
+ <ol>
+  <li>Everyone gets a pile of cards. You only ever play your top card.</li>
+  <li>The chooser picks one stat from their top card, like Population, Top speed or Caps.</li>
+  <li>Everyone's top card is compared on that stat. The highest number wins all the cards that round.</li>
+  <li>If there's a draw, the cards go in the middle and the winner of the next round takes them too.</li>
+  <li>The winner picks the next stat. Run out of cards and you're out.</li>
+  <li>Short and Medium games stop after a set number of rounds, and whoever has most cards wins. A Full game goes on until one person has every card.</li>
+  <li>The bar under each number shows how strong it is against every card in the deck.</li>
+ </ol>
+</details>
+<div class="src">
+ <p><b>Countries:</b> UN population estimates for 2023, UN life expectancy estimates, and Wikipedia lists of country area, highest points, land borders and coastline (CIA World Factbook). World Cups count men's tournaments up to and including 2026.</p>
+ <p><b>Animals:</b> typical figures for a big adult. Real animals vary a lot. Brain power, Danger and Cuteness are our own ratings out of 10.</p>
+ <p><b>Football legends:</b> retired men's players. Caps and goals are for their country. European Cups count European Cup and Champions League wins.</p>
+</div>
+</section>
+
+<section id="v-setup" class="view" hidden>
+<style>
+.back{background:none;border:0;color:var(--soft);font-weight:800;padding:8px 0;min-height:44px}
+.v-h{font-size:36px;margin:6px 0 4px}
+.names{display:grid;gap:8px;margin:12px 0 8px}
+.nm{display:flex;gap:8px}
+.nm input{flex:1;min-height:50px;border-radius:14px;border:0;background:#fff;color:var(--ink);padding:0 14px;font-size:17px;font-weight:700}
+.nm .x{width:50px;min-height:50px;border-radius:14px;border:0;background:var(--deep);color:var(--foam);font-size:22px}
+.nm .x:disabled{opacity:.35}
+.small{min-height:46px;font-size:16px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--deep);padding:5px;border-radius:16px;margin:8px 0 20px}
+.seg button{border:0;background:none;border-radius:12px;min-height:52px;font-weight:800;line-height:1.1;padding:6px 4px}
+.seg button small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.seg button[aria-pressed=true] small{color:#5b6b78}
+h3{font-size:22px;margin-top:18px}
+</style>
+<button class="back" data-act="home">← Back</button>
+<h2 class="v-h">Who's playing?</h2>
+<p><span class="pill deck-pill"></span></p>
+<p class="hint">2 to 6 players. You'll pass the phone around, and only the person picking ever sees their card.</p>
+<div class="names" id="names-local"></div>
+<button class="btn ghost small" data-add="local">+ Add player</button>
+<h3>How long?</h3>
+<div class="seg" data-len="local"></div>
+<button class="btn" id="b-deal">Deal the cards</button>
+</section>
+
+<section id="v-online" class="view" hidden>
+<style>
+.note{background:var(--deep);border-radius:14px;padding:12px 14px;margin:10px 0 16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--deep);padding:5px;border-radius:16px;margin-bottom:16px}
+.tabs button{border:0;background:none;border-radius:12px;min-height:48px;font-weight:800}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink)}
+.code-in{width:100%;min-height:64px;border-radius:16px;border:0;background:#fff;color:var(--ink);text-align:center;font-family:var(--hd);font-weight:800;font-size:36px;letter-spacing:.3em;text-transform:uppercase;padding:0 0 0 .3em}
+.err{color:#ffd2c6;font-weight:700;min-height:1.5em;margin:8px 0}
+</style>
+<button class="back" data-act="home">← Back</button>
+<h2 class="v-h">Several phones</h2>
+<p class="hint">One phone hosts and gets a 4-letter code. Every other phone joins with it. Two people can share one phone: it hides each person's card until it's their turn.</p>
+<p class="note" id="room-status">Connecting…</p>
+<div class="tabs" role="tablist">
+ <button role="tab" id="t-host" aria-selected="true" data-tab="host">Host a game</button>
+ <button role="tab" id="t-join" aria-selected="false" data-tab="join">Join a game</button>
+</div>
+<div id="p-host">
+ <p><span class="pill deck-pill"></span></p>
+ <h3>Who's playing on this phone?</h3>
+ <div class="names" id="names-host"></div>
+ <button class="btn ghost small" data-add="host">+ Add player on this phone</button>
+ <h3>How long?</h3>
+ <div class="seg" data-len="host"></div>
+ <p class="err" id="host-err"></p>
+ <button class="btn" id="b-host">Create game</button>
+</div>
+<div id="p-join" hidden>
+ <h3>Game code</h3>
+ <input class="code-in" id="code-in" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Game code" placeholder="ABCD">
+ <h3>Who's playing on this phone?</h3>
+ <div class="names" id="names-join"></div>
+ <button class="btn ghost small" data-add="join">+ Add player on this phone</button>
+ <p class="err" id="join-err"></p>
+ <button class="btn" id="b-join">Join game</button>
+</div>
+</section>
+
+<section id="v-lobby" class="view" hidden>
+<style>
+.code{font-family:var(--hd);font-weight:800;font-size:76px;letter-spacing:.12em;text-align:center;line-height:1;background:#fff;color:var(--ink);border-radius:22px;padding:20px 0 12px;margin:6px 0 14px}
+.lob{list-style:none;padding:0;margin:14px 0 20px;display:grid;gap:8px}
+.lob li{background:var(--deep);border-radius:14px;padding:10px 14px}
+.lob small{display:block;color:var(--soft);font-weight:700}
+.lob b{font-size:18px}
+</style>
+<p class="kick" style="text-align:center">Game code</p>
+<div class="code" id="lob-code">····</div>
+<p style="text-align:center" id="lob-deck"></p>
+<p class="hint" id="lob-hint" style="text-align:center"></p>
+<ul class="lob" id="lob-list"></ul>
+<div class="stack">
+ <button class="btn" id="b-start" hidden>Start game</button>
+ <button class="btn ghost" data-act="home">Leave</button>
+</div>
+</section>
+
+<section id="v-game" class="view" hidden>
+<style>
+.gbar{position:sticky;top:0;z-index:5;background:var(--sea);padding:6px 0 10px;margin:-6px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;border-radius:99px;background:rgba(255,255,255,.13);font-size:15px}
+.chip b{font-weight:800}
+.chip em{font-style:normal;font-weight:800;background:#fff;color:var(--ink);border-radius:99px;padding:0 8px;min-width:26px;text-align:center}
+.chip.on{background:var(--coral);color:var(--coral-ink)}
+.chip.out{opacity:.45}
+.chip.out b{text-decoration:line-through}
+.chip.pot{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.meta{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:14px;font-weight:700;margin-top:4px}
+.meta .lnk{margin-left:auto;font-size:14px;min-height:36px}
+.warn{background:#5b2a1d;border-radius:12px;padding:8px 12px;font-weight:700}
+.card{background:var(--paper);color:var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.3);animation:rise .3s both}
+.chd{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--rc);color:#fff}
+.chd .fl{font-size:46px;line-height:1}
+.cn{flex:1;display:flex;flex-direction:column}
+.cn b{font-family:var(--hd);font-size:27px;line-height:1.05;font-weight:800}
+.cn small{font-size:13px;opacity:.95}
+.say{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center}
+.say svg{width:24px;height:24px}
+.rows{list-style:none;margin:0;padding:2px 0 4px}
+.rows li+li{border-top:1px solid var(--line)}
+.st{display:grid;grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"ic lb vl" "ic br br";column-gap:10px;row-gap:4px;align-items:center;width:100%;padding:7px 14px;border:0;background:none;text-align:left;color:var(--ink);font-size:16px}
+.ic{grid-area:ic;color:var(--rc);width:24px;height:24px;display:block}
+.lb{grid-area:lb;font-weight:800;line-height:1.15}
+.lb small{display:block;font-weight:400;font-size:13px;color:#5b6b78}
+.vl{grid-area:vl;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.br{grid-area:br;height:7px;border-radius:9px;background:#e8edf1;overflow:hidden}
+.br i{display:block;height:100%;background:var(--rc);border-radius:9px}
+button.st{min-height:50px}
+button.st:hover{background:#f5f7f9}
+button.st.on{background:#fff0ea;box-shadow:inset 5px 0 0 var(--coral)}
+.act{position:sticky;bottom:0;padding:12px 0 6px;display:grid;gap:8px;background:linear-gradient(rgba(13,79,115,0),var(--sea) 30%)}
+.cover,.over,.wait{text-align:center;padding-top:8px}
+.big{font-size:48px;margin:2px 0 8px}
+.cback{width:170px;aspect-ratio:3/4;margin:18px auto 22px;border-radius:20px;border:7px solid #fff;background:repeating-linear-gradient(45deg,var(--coral) 0 14px,#ff9478 14px 28px);box-shadow:0 14px 34px rgba(0,0,0,.3);display:grid;place-items:center;font-family:var(--hd);font-weight:800;font-size:70px;color:#fff;animation:rise .35s both}
+.rev h2{font-size:30px;margin-bottom:4px}
+.pk{display:inline-flex;align-items:center;gap:8px;color:var(--coral)}
+.pk svg{width:28px;height:28px}
+.rvl{list-style:none;margin:16px 0 12px;padding:0;display:grid;gap:10px}
+.rv{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"fl rn vv" "fl br br";column-gap:12px;row-gap:6px;align-items:center;background:var(--paper);color:var(--ink);border-radius:16px;padding:10px 14px;animation:rise .35s both}
+.rv:nth-child(2){animation-delay:.12s}.rv:nth-child(3){animation-delay:.24s}.rv:nth-child(4){animation-delay:.36s}.rv:nth-child(5){animation-delay:.48s}.rv:nth-child(6){animation-delay:.6s}
+.rv .fl{grid-area:fl;font-size:38px;line-height:1}
+.rn b{display:block;font-weight:800;line-height:1.15}
+.rn small{color:#5b6b78;font-weight:700}
+.rvv{grid-area:vv;font-weight:800;font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
+.rv .br{grid-area:br}
+.rv.win{box-shadow:0 0 0 4px var(--coral)}
+.rv.tied{box-shadow:0 0 0 3px #fff}
+.crown{position:absolute;top:-11px;right:12px;background:var(--coral);color:var(--coral-ink);font-weight:800;font-size:13px;padding:1px 10px;border-radius:99px}
+.res{font-family:var(--hd);font-weight:800;font-size:26px;line-height:1.1;margin:6px 0 2px}
+.rank{list-style:none;padding:0;margin:18px 0;display:grid;gap:8px;text-align:left}
+.rank li{display:flex;align-items:center;gap:12px;background:var(--deep);border-radius:14px;padding:10px 14px}
+.rank li:first-child{background:#fff;color:var(--ink)}
+.rank span{font-family:var(--hd);font-weight:800;font-size:22px;width:24px}
+.rank b{flex:1;font-size:18px}
+.rank em{font-style:normal;font-weight:800}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+</style>
+<div class="gbar" id="g-bar"></div>
+<div id="g-main"></div>
+</section>
+</main>
+
+<script>
+{
+const CROWS=[
+["China","CN","Asia","Beijing","Mount Everest",1422584933,9596960,8849,14,14500,79,1],
+["India","IN","Asia","New Delhi","Kangchenjunga",1438069596,3287263,8586,7,11098,72.7,0],
+["United States","US","North America","Washington, D.C.","Denali",343477335,9525067,6190,2,19924,79.8,12],
+["Indonesia","ID","Asia","Jakarta","Puncak Jaya",281190067,1904569,4884,3,54716,71.6,1],
+["Pakistan","PK","Asia","Islamabad","K2",247504495,882363,8611,4,1046,68.1,0],
+["Nigeria","NG","Africa","Abuja","Chappal Waddi",227882945,923768,2419,4,853,55,6],
+["Brazil","BR","South America","Brasília","Pico da Neblina",211140729,8510346,2995,10,7491,76.4,23],
+["Bangladesh","BD","Asia","Dhaka","Saka Haphong",171466990,148460,1063,2,580,75.5,0],
+["Russia","RU","Europe","Moscow","Mount Elbrus",145440500,17098246,5642,14,37653,73.7,11],
+["Mexico","MX","North America","Mexico City","Pico de Orizaba",129739759,1964375,5636,3,9330,75.6,18],
+["Japan","JP","Asia","Tokyo","Mount Fuji",124370947,377915,3776,0,29751,85.1,8],
+["Ethiopia","ET","Africa","Addis Ababa","Ras Dejen",128691692,1104300,4550,6,0,68.1,0],
+["Philippines","PH","Asia","Manila","Mount Apo",114891199,300000,2954,0,36289,70.2,0],
+["Egypt","EG","Africa","Cairo","Mount Catherine",114535772,1001450,2629,4,2450,72.2,4],
+["DR Congo","CD","Africa","Kinshasa","Mount Stanley",105789731,2344858,5109,9,37,62.4,2],
+["Vietnam","VN","Asia","Hanoi","Fansipan",100352192,331340,3147,3,3444,75,0],
+["Iran","IR","Asia","Tehran","Damavand",90608707,1648195,5609,7,2440,78.2,7],
+["Turkey","TR","Asia","Ankara","Mount Ararat",87270501,783562,5137,8,7200,78.4,3],
+["Germany","DE","Europe","Berlin","Zugspitze",84548231,357581,2962,9,2389,81.9,21],
+["Thailand","TH","Asia","Bangkok","Doi Inthanon",71702435,513120,2565,4,3219,77.1,0],
+["United Kingdom","GB","Europe","London","Ben Nevis",68682962,244376,1345,1,12429,81.7,17],
+["France","FR","Europe","Paris","Mont Blanc",66438822,643801,4806,8,4853,83.7,17],
+["Italy","IT","Europe","Rome","Mont Blanc",59499453,302068,4806,6,7600,84.2,18],
+["South Africa","ZA","Africa","Pretoria","Mafadi",63212384,1219090,3446,6,2798,66.7,4],
+["Kenya","KE","Africa","Nairobi","Mount Kenya",55339003,580367,5199,5,536,64.2,0],
+["South Korea","KR","Asia","Seoul","Hallasan",51748739,100432,1947,1,2413,84.6,12],
+["Colombia","CO","South America","Bogotá","Pico Cristóbal Colón",52321152,1138910,5775,5,3208,78.3,7],
+["Spain","ES","Europe","Madrid","Teide",47911579,505370,3715,5,4964,84.1,17],
+["Argentina","AR","South America","Buenos Aires","Aconcagua",45538401,2780400,6961,5,4989,77.8,19],
+["Algeria","DZ","Africa","Algiers","Mount Tahat",46164219,2381741,2908,7,998,76.9,5],
+["Canada","CA","North America","Ottawa","Mount Logan",39299105,9984670,5959,2,202080,83.1,3],
+["Morocco","MA","Africa","Rabat","Jbel Toubkal",37712505,446550,4167,3,2945,75.9,7],
+["Saudi Arabia","SA","Asia","Riyadh","Jabal Ferwa",32264292,2149690,3207,8,2640,79.4,7],
+["Peru","PE","South America","Lima","Huascarán",33845617,1285216,6768,5,2414,78.3,5],
+["Malaysia","MY","Asia","Kuala Lumpur","Mount Kinabalu",35126298,330621,4095,3,4675,77.2,0],
+["Ghana","GH","Africa","Accra","Leklata",33787914,238537,900,3,539,66.1,5],
+["Australia","AU","Oceania","Canberra","Mount Kosciuszko",26451124,7741220,2228,0,25760,84.3,7],
+["Madagascar","MG","Africa","Antananarivo","Maromokotro",31195932,587041,2876,0,4828,64.3,0],
+["Nepal","NP","Asia","Kathmandu","Mount Everest",29964614,147181,8849,2,0,71.2,0],
+["Sri Lanka","LK","Asia","Colombo & Kotte","Pidurutalagala",22971617,67240,2524,0,1340,78,0],
+["Chile","CL","South America","Santiago","Ojos del Salado",19658835,756102,6893,3,6435,81.7,9],
+["Kazakhstan","KZ","Asia","Astana","Khan Tengri",20330104,2724910,7010,5,0,74.8,0],
+["Netherlands","NL","Europe","Amsterdam","Mount Scenery",18092524,41865,870,2,451,82.6,12],
+["Senegal","SN","Africa","Dakar","Felo Barkere",18077573,196712,638,5,531,69.4,4],
+["Ecuador","EC","South America","Quito","Chimborazo",17980083,283561,6263,2,2237,77.9,5],
+["Sweden","SE","Europe","Stockholm","Kebnekaise",10551494,450295,2097,2,3218,83.7,13],
+["Portugal","PT","Europe","Lisbon","Mount Pico",10430738,92090,2351,1,1793,82.9,9],
+["Greece","GR","Europe","Athens","Mount Olympus",10242908,131957,2918,4,13676,82.4,3],
+["United Arab Emirates","AE","Asia","Abu Dhabi","Jebel Jais",10642081,83600,1892,2,1318,83.4,1],
+["Switzerland","CH","Europe","Bern","Dufourspitze",8870561,41291,4634,5,0,84.4,13],
+["Bolivia","BO","South America","Sucre & La Paz","Sajama",12244159,1098581,6542,5,0,69.1,3],
+["Norway","NO","Europe","Oslo","Galdhøpiggen",5519167,386224,2469,3,83281,83.8,4],
+["New Zealand","NZ","Oceania","Wellington","Aoraki / Mount Cook",5172836,268838,3724,0,15134,82.5,3],
+["Ireland","IE","Europe","Dublin","Carrauntoohil",5196630,70273,1039,1,1448,82.9,3],
+["Croatia","HR","Europe","Zagreb","Dinara",3896023,56594,1831,5,5835,79.1,7],
+["Uruguay","UY","South America","Montevideo","Cerro Catedral",3388081,176215,514,2,660,78.6,15],
+["Mongolia","MN","Asia","Ulaanbaatar","Khüiten Peak",3431932,1564116,4356,2,0,72.5,0],
+["Jamaica","JM","North America","Kingston","Blue Mountain Peak",2839786,10991,2256,0,1022,71.9,1],
+["Qatar","QA","Asia","Doha","Qurayn Abu al Bawl",2979082,11586,103,1,563,82.8,2],
+["Iceland","IS","Europe","Reykjavík","Hvannadalshnúkur",387558,103000,2110,0,4970,83.3,1],
+["Maldives","MV","Asia","Malé","Mount Villingili",525994,300,5,0,644,81.7,0],
+["Singapore","SG","Asia","Singapore","Bukit Timah Hill",5789090,745,164,0,193,84.1,0],
+["Monaco","MC","Europe","Monaco","Mont Agel slope",38956,2.08,162,1,4.1,86.7,0],
+["Cuba","CU","North America","Havana","Pico Turquino",11019931,109884,1974,0,3735,78.6,1]
+];
+const AROWS=[
+["African elephant","🐘","Mammals",6000,700,40,70,1,9,7,7],
+["Blue whale","🐋","Mammals",150000,2700,30,90,1,6,1,6],
+["Giraffe","🦒","Mammals",1200,550,60,25,1,4,3,8],
+["Hippopotamus","🦛","Mammals",1500,450,30,45,1,4,9,5],
+["White rhino","🦏","Mammals",2300,400,50,45,1,3,6,4],
+["Lion","🦁","Mammals",190,290,80,16,4,6,9,7],
+["Tiger","🐅","Mammals",220,320,65,20,4,6,9,8],
+["Cheetah","🐆","Mammals",54,210,110,12,5,5,4,8],
+["Polar bear","🐻‍❄️","Mammals",450,250,40,30,2,7,9,9],
+["Grizzly bear","🐻","Mammals",300,220,56,30,3,7,8,6],
+["Gorilla","🦍","Mammals",160,170,40,40,1,9,4,6],
+["Orangutan","🦧","Mammals",90,220,5,50,1,9,2,7,{"size":"arm span"}],
+["Grey wolf","🐺","Mammals",45,180,60,13,6,7,5,6],
+["Red kangaroo","🦘","Mammals",85,240,56,22,1,3,4,7],
+["Koala","🐨","Mammals",12,80,10,15,1,1,1,10],
+["Giant panda","🐼","Mammals",110,180,32,20,2,4,3,9],
+["Three-toed sloth","🦥","Mammals",4,60,0.3,30,1,2,0,9],
+["Bottlenose dolphin","🐬","Mammals",300,330,35,45,1,10,1,9],
+["Camel","🐪","Mammals",500,300,65,40,1,4,2,4],
+["Zebra","🦓","Mammals",350,250,65,25,1,3,3,6],
+["Elephant seal","🦭","Mammals",3000,500,23,20,1,5,2,6,{"speed":"swimming"}],
+["House mouse","🐭","Mammals",0.02,17,13,2,8,4,2,8],
+["Peregrine falcon","🦅","Birds",1.5,110,389,17,4,4,1,5,{"size":"wingspan","speed":"diving"}],
+["Emperor penguin","🐧","Birds",35,120,9,20,1,3,0,10,{"size":"height","speed":"swimming"}],
+["Barn owl","🦉","Birds",0.5,95,80,15,7,4,1,8,{"size":"wingspan"}],
+["Flamingo","🦩","Birds",3.5,165,55,40,1,2,0,7,{"size":"wingspan"}],
+["Scarlet macaw","🦜","Birds",1,100,56,50,3,8,1,7,{"size":"wingspan"}],
+["Hummingbird","🐦","Birds",0.003,11,50,9,2,4,0,9,{"size":"wingspan"}],
+["Saltwater crocodile","🐊","Reptiles & frogs",500,500,29,70,60,3,10,1,{"speed":"swimming"}],
+["Komodo dragon","🦎","Reptiles & frogs",80,260,20,30,30,3,7,2],
+["King cobra","🐍","Reptiles & frogs",6,400,12,20,40,2,9,2],
+["Black mamba","🐍","Reptiles & frogs",1.6,250,20,11,17,2,9,1],
+["Green anaconda","🐍","Reptiles & frogs",70,500,16,10,40,1,5,1,{"speed":"swimming"}],
+["Giant tortoise","🐢","Reptiles & frogs",250,150,0.3,100,16,2,0,6],
+["Golden poison frog","🐸","Reptiles & frogs",0.03,5,1,10,20,1,8,6],
+["Great white shark","🦈","Fish",1100,480,56,70,10,3,8,2],
+["Whale shark","🦈","Fish",19000,1200,5,80,300,2,0,5],
+["Sailfish","🐟","Fish",90,300,110,13,4800000,2,1,4,{"speed":"often quoted"}],
+["Piranha","🐟","Fish",3,33,25,10,5000,2,4,1],
+["Pufferfish","🐡","Fish",1,30,3,10,1000,2,7,7,{"danger":"if eaten"}],
+["Box jellyfish","🪼","Bugs & sea creatures",2,300,7,1,1000,0,10,2,{"size":"with tentacles"}],
+["Giant Pacific octopus","🐙","Bugs & sea creatures",15,430,40,5,70000,9,2,4,{"size":"arm span"}],
+["Giant squid","🦑","Bugs & sea creatures",200,1200,30,5,1000000,6,1,2,{"size":"with tentacles"}],
+["Mosquito","🦟","Bugs & sea creatures",0.0000025,0.6,2,0.1,300,0,10,0,{"danger":"spreads malaria"}],
+["Honeybee queen","🐝","Bugs & sea creatures",0.0002,2,25,5,2000,3,2,5,{"babies":"eggs a day"}],
+["Goliath birdeater","🕷️","Bugs & sea creatures",0.175,28,2,25,150,1,2,1,{"size":"leg span"}],
+["Deathstalker scorpion","🦂","Bugs & sea creatures",0.002,8,1,25,80,1,8,0],
+["Coconut crab","🦀","Bugs & sea creatures",4,100,1,60,150000,2,2,2,{"size":"leg span"}]
+];
+const LROWS=[
+["Gianluigi Buffon","IT","Italy","Goalkeeper",176,0,4,0,0,192,28,0],
+["Iker Casillas","ES","Spain","Goalkeeper",167,0,4,0,3,185,21,0],
+["Oliver Kahn","DE","Germany","Goalkeeper",86,0,2,0,1,188,21,0],
+["Peter Schmeichel","DK","Denmark","Goalkeeper",129,1,1,0,1,191,22,0],
+["Petr Čech","CZ","Czechia","Goalkeeper",124,0,1,0,1,196,20,0],
+["Franz Beckenbauer","DE","West Germany","Defender",103,14,3,5,3,181,19,2],
+["Paolo Maldini","IT","Italy","Defender",126,7,4,0,5,186,24,0],
+["Fabio Cannavaro","IT","Italy","Defender",136,2,4,0,0,176,19,1],
+["Cafu","BR","Brazil","Defender",142,5,4,0,1,176,19,0],
+["Roberto Carlos","BR","Brazil","Defender",125,11,3,1,3,168,21,0],
+["Carles Puyol","ES","Spain","Defender",100,3,3,1,3,178,17,0],
+["Lilian Thuram","FR","France","Defender",142,2,3,2,0,182,17,0],
+["Zinedine Zidane","FR","France","Midfielder",108,31,3,5,1,185,17,1],
+["Xavi","ES","Spain","Midfielder",133,13,3,0,4,170,21,0],
+["Andrés Iniesta","ES","Spain","Midfielder",131,14,4,2,4,171,22,0],
+["Andrea Pirlo","IT","Italy","Midfielder",116,13,3,1,2,177,22,0],
+["Steven Gerrard","ENG","England","Midfielder",114,21,3,3,1,183,18,0],
+["Frank Lampard","ENG","England","Midfielder",106,29,3,0,1,184,22,0],
+["David Beckham","ENG","England","Midfielder",115,17,3,3,1,180,21,0],
+["Lothar Matthäus","DE","Germany","Midfielder",150,23,5,6,0,174,21,1],
+["Toni Kroos","DE","Germany","Midfielder",114,17,3,3,6,183,17,0],
+["Michel Platini","FR","France","Midfielder",72,41,3,5,1,178,15,3],
+["Kaká","BR","Brazil","Midfielder",92,29,3,1,1,186,16,1],
+["Park Ji-sung","KR","South Korea","Midfielder",100,13,3,3,1,175,14,0],
+["Pelé","BR","Brazil","Forward",92,77,4,12,0,173,21,0],
+["Diego Maradona","AR","Argentina","Forward",91,34,4,8,0,165,21,0],
+["Johan Cruyff","NL","Netherlands","Forward",48,33,1,3,3,178,20,3],
+["Ronaldo Nazário","BR","Brazil","Forward",98,62,3,15,0,183,18,2],
+["Ronaldinho","BR","Brazil","Forward",97,33,2,2,1,181,17,1],
+["Thierry Henry","FR","France","Forward",123,51,4,6,1,188,20,0],
+["Wayne Rooney","ENG","England","Forward",120,53,3,1,1,176,19,0],
+["Bobby Charlton","ENG","England","Forward",106,49,3,4,1,173,20,1],
+["Marco van Basten","NL","Netherlands","Forward",58,24,1,0,2,188,14,3],
+["Dennis Bergkamp","NL","Netherlands","Forward",79,37,2,6,0,188,20,0],
+["Eusébio","PT","Portugal","Forward",64,41,1,9,1,175,22,1],
+["Ferenc Puskás","HU","Hungary","Forward",85,84,2,4,3,172,23,0],
+["Gerd Müller","DE","West Germany","Forward",62,68,2,14,3,176,18,1],
+["Miroslav Klose","DE","Germany","Forward",137,71,4,16,0,184,18,0],
+["Didier Drogba","CI","Ivory Coast","Forward",105,65,3,2,1,189,20,0],
+["George Weah","LR","Liberia","Forward",75,18,0,0,0,184,18,1],
+["Zlatan Ibrahimović","SE","Sweden","Forward",122,62,2,0,0,195,24,0],
+["Gareth Bale","WLS","Wales","Forward",111,41,1,1,5,185,17,0],
+["Ali Daei","IR","Iran","Forward",148,108,1,0,0,192,18,0],
+["Andriy Shevchenko","UA","Ukraine","Forward",111,48,1,2,1,183,18,1]
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TAGFLAG={ENG:[0x1F3F4,0xE0067,0xE0062,0xE0065,0xE006E,0xE0067,0xE007F],WLS:[0x1F3F4,0xE0067,0xE0062,0xE0077,0xE006C,0xE0073,0xE007F]};
+const flag=iso=>TAGFLAG[iso]?String.fromCodePoint(...TAGFLAG[iso]):String.fromCodePoint(...[...iso].map(ch=>0x1F1E6+ch.charCodeAt(0)-65));
+const nf=(v,d=0)=>v.toLocaleString('en-US',{maximumFractionDigits:d});
+const strip=x=>x.replace(/\.0$/,'');
+const F_={
+ big:v=>v>=1e9?(v/1e9).toFixed(2)+' billion':v>=1e8?Math.round(v/1e6)+' million':v>=1e6?(v/1e6).toFixed(1)+' million':nf(v),
+ many:v=>v>=1e6?strip((v/1e6).toFixed(1))+' million':nf(v),
+ area:v=>v>=1e6?(v/1e6).toFixed(1)+' million km²':nf(v,v<10?2:0)+' km²',
+ m:v=>nf(v)+' m', km:v=>nf(v,v<10?1:0)+' km', int:v=>nf(v), d1:v=>v.toFixed(1), dens:v=>nf(v,v<10?1:0),
+ kg:v=>v>=1000?strip((v/1000).toFixed(1))+' tonnes':v>=1?nf(v,1)+' kg':v>=0.001?nf(v*1000,v<0.01?1:0)+' g':nf(v*1e6,1)+' mg',
+ len:v=>v>=100?strip((v/100).toFixed(1))+' m':v>=1?nf(v,1)+' cm':nf(v*10,1)+' mm',
+ kmh:v=>nf(v,v<1?1:0)+' km/h',
+ yrs:v=>v>=1?nf(v)+(v===1?' year':' years'):v>=0.25?Math.round(v*12)+' months':Math.round(v*52)+' weeks',
+ of10:v=>v+'/10', cm:v=>v+' cm', y:v=>v+' years'};
+const ST=(k,l,f,o={})=>({k,l,f:F_[f],full:F_[o.full||f],sub:o.sub||'',sayU:o.sayU||''});
+const DECKS={
+ countries:{name:'Countries',pic:'🌍',
+  col:{"Africa":"#d86a1e","Asia":"#d23f4a","Europe":"#3561d0","North America":"#1f8a63","South America":"#7d4fd0","Oceania":"#0f8fa3"},
+  stats:[ST('pop','Population','big',{full:'int'}),ST('area','Size','area',{sub:'area'}),ST('high','Highest point','m'),ST('nb','Neighbours','int',{sub:'countries it touches'}),ST('coast','Coastline','km'),ST('dens','Crowdedness','dens',{sub:'people per km²'}),ST('life','Life expectancy','d1',{sub:'years',sayU:'years'}),ST('wc','World Cups played','int')],
+  cards:CROWS.map(r=>{const[n,iso,reg,cap,peak,pop,area,high,nb,coast,life,wc]=r;const WN={GB:"England's team",RU:"incl. Soviet Union",DE:"incl. West Germany",ID:"as Dutch East Indies",CD:"incl. as Zaire"};
+   return{n,pic:flag(iso),grp:reg,sub:reg+' · Capital: '+cap,notes:{high:peak,wc:WN[iso]||''},v:{pop,area,high,nb,coast,dens:pop/area,life,wc}}})},
+ animals:{name:'Animals',pic:'🐾',
+  col:{"Mammals":"#b8561b","Birds":"#1d74b8","Reptiles & frogs":"#2f8a3e","Fish":"#0f8fa3","Bugs & sea creatures":"#8a4cc7"},
+  stats:[ST('wt','Weight','kg'),ST('size','Size','len',{sub:'length'}),ST('speed','Top speed','kmh'),ST('alife','Lifespan','yrs',{sub:'can live up to'}),ST('babies','Babies at once','many',{sub:'young or eggs'}),ST('brain','Brain power','of10',{sub:'our rating'}),ST('danger','Danger','of10',{sub:'to people, our rating'}),ST('cute','Cuteness','of10',{sub:'our rating'})],
+  cards:AROWS.map(r=>{const[n,pic,grp,wt,size,speed,alife,babies,brain,danger,cute,nt]=r;const o=nt||{};
+   return{n,pic,grp,sub:grp.replace(/s$/,'').replace('Reptiles & frog','Reptile or frog').replace('Bugs & sea creature','Bug or sea creature'),notes:{size:o.size,speed:o.speed,babies:o.babies,danger:o.danger},v:{wt,size,speed,alife,babies,brain,danger,cute}}})},
+ legends:{name:'Football legends',pic:'⚽',
+  col:{"Goalkeeper":"#9a6a00","Defender":"#3561d0","Midfielder":"#1f8a63","Forward":"#d23f4a"},
+  stats:[ST('caps','Caps','int',{sub:'games for their country'}),ST('goals','Goals for country','int'),ST('wcs','World Cups played','int'),ST('wcg','World Cup goals','int'),ST('ucl','European Cups','int',{sub:'incl. Champions League'}),ST('ht','Height','cm'),ST('yrs','Years as a pro','y'),ST('bdo',"Ballon d'Or wins",'int')],
+  cards:LROWS.map(r=>{const[n,fl,nat,pos,caps,goals,wcs,wcg,ucl,ht,yrs,bdo]=r;return{n,pic:flag(fl),grp:pos,sub:nat+' · '+pos,notes:{},v:{caps,goals,wcs,wcg,ucl,ht,yrs,bdo}}})}
+};
+for(const D of Object.values(DECKS)){D.sk=D.stats.map(s=>s.k);D.sb=Object.fromEntries(D.stats.map(s=>[s.k,s]));D.pct={};
+ const C=D.cards,N=C.length;for(const k of D.sk)D.pct[k]=C.map(c=>{let b=0;for(const d of C)if(c.v[k]>d.v[k])b++;return b/(N-1)})}
+const DK=st=>DECKS[st&&DECKS[st.dk]?st.dk:'countries'];
+const IC0=p=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const IC={
+ pop:IC0('<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6M15.5 14.3c3 0 5.5 2.2 5.5 5.7"/>'),
+ area:IC0('<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'),
+ high:IC0('<path d="M2 20l7.5-13 4 6.5 2.5-3.5L22 20z"/><path d="M7.3 10.8l2.2 1.4 1.8-1.6"/>'),
+ nb:IC0('<path d="M3 5h8v6H3zM13 5h8v14h-8zM3 13h8v6H3z"/>'),
+ coast:IC0('<path d="M2 9c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6-1M2 15c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6-1"/>'),
+ dens:'<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>',
+ life:IC0('<path d="M12 20s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/>'),
+ wc:IC0('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5c0 2.8 1.6 4 3.6 4M16 6h3.5c0 2.8-1.6 4-3.6 4M12 13v4M8.5 20h7"/>'),
+ wt:IC0('<path d="M8.5 8a3.5 3.5 0 1 1 7 0"/><path d="M6 20l1.6-10h8.8L18 20z"/>'),
+ size:IC0('<path d="M3 16L16 3l5 5L8 21z"/><path d="M7.5 11.5l2 2M10.5 8.5l2 2M13.5 5.5l2 2"/>'),
+ speed:IC0('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
+ alife:IC0('<path d="M6 3h12M6 21h12M7.5 3v2.5a4.5 4.5 0 0 0 9 0V3M7.5 21v-2.5a4.5 4.5 0 0 1 9 0V21"/>'),
+ babies:IC0('<path d="M12 3c-3.5 0-6 5-6 9.5a6 6 0 0 0 12 0C18 8 15.5 3 12 3z"/>'),
+ brain:IC0('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
+ danger:IC0('<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17v.5"/>'),
+ cute:IC0('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'),
+ caps:IC0('<path d="M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3c0 2-1.8 3-4 3S8 5 8 3z"/>'),
+ goals:IC0('<circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z"/>'),
+ wcs:IC0('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5c0 2.8 1.6 4 3.6 4M16 6h3.5c0 2.8-1.6 4-3.6 4M12 13v4M8.5 20h7"/>'),
+ wcg:IC0('<path d="M3 20V5h18v15"/><path d="M3 10h18M3 15h18M9 5v15M15 5v15" stroke-width="1.2"/>'),
+ ucl:IC0('<path d="M8.5 4h7v6a3.5 3.5 0 0 1-7 0z"/><path d="M8.5 6C5.5 5 4 6.5 4 8.5s2 3.5 4.7 3.3M15.5 6c3-1 4.5.5 4.5 2.5s-2 3.5-4.7 3.3M12 13.5V18M9 21h6"/>'),
+ ht:IC0('<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>'),
+ yrs:IC0('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+ bdo:IC0('<circle cx="12" cy="12" r="9"/><path d="M12 7.5l1.4 2.9 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z"/>'),
+ say:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>'};
+const sayVal=t=>t.replace(/km²/g,'square kilometres').replace(/km\/h/g,'kilometres an hour').replace(/\/10$/,' out of 10').replace(/ km$/,' kilometres').replace(/ m$/,' metres').replace(/ cm$/,' centimetres').replace(/ mm$/,' millimetres').replace(/ kg$/,' kilograms').replace(/ mg$/,' milligrams').replace(/ g$/,' grams');
+
+let store=null;try{store=window.localStorage}catch(e){}
+const save=(k,v)=>{try{store&&store.setItem(k,JSON.stringify(v))}catch(e){}};
+const load=k=>{try{const x=store&&store.getItem(k);return x?JSON.parse(x):null}catch(e){return null}};
+const drop=k=>{try{store&&store.removeItem(k)}catch(e){}};
+function rand(n){try{const x=new Uint32Array(1);crypto.getRandomValues(x);return x[0]%n}catch(e){return Math.floor(Math.random()*n)}}
+function rid(n,abc='abcdefghjkmnpqrstuvwxyz23456789'){let s='';for(let i=0;i<n;i++)s+=abc[rand(abc.length)];return s}
+const clone=x=>JSON.parse(JSON.stringify(x));
+const clean=n=>[...String(n==null?'':n)].filter(ch=>{const c=ch.codePointAt(0);return !(c<32||(c>=127&&c<=159)||c===173||(c>=0x200b&&c<=0x200f)||(c>=0x2028&&c<=0x202e)||(c>=0x2060&&c<=0x206f)||c===0xfeff)}).join('').trim().slice(0,14);
+
+/* ---------- game engine ---------- */
+const perPlayer=(n,size)=>Math.min(n<=2?12:n===3?10:n<=5?8:7,Math.floor(size/n));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function newGame(players,len,code,dk){
+ const D=DECKS[dk]||DECKS.countries,n=players.length,per=perPlayer(n,D.cards.length),deck=shuffle([...D.cards.keys()]).slice(0,n*per);
+ return {v:2,dk:DECKS[dk]?dk:'countries',g:rid(6),c:code||'',ph:'play',len,r:0,ch:rand(n),pot:[],L:null,
+  P:players.map((p,i)=>({i,n:p.n,d:p.d||'',p:deck.slice(i*per,(i+1)*per)}))};
+}
+function playRound(st,pid,k){
+ const S=clone(st),C=DK(S).cards;
+ const pl=S.P.filter(p=>p.p.length).map(p=>[p.i,p.p.shift()]);
+ const vals=pl.map(x=>C[x[1]].v[k]),best=Math.max(...vals);
+ const ws=pl.filter((x,j)=>vals[j]===best);
+ let w=-1,t;
+ if(ws.length===1){w=ws[0][0];const won=[ws[0][1],...pl.filter(x=>x[0]!==w).map(x=>x[1]),...S.pot];t=won.length;S.P[w].p.push(...won);S.pot=[];S.ch=w}
+ else{S.pot.push(...pl.map(x=>x[1]));t=S.pot.length;if(!S.P[S.ch].p.length){const a=S.P.filter(p=>p.p.length);if(a.length)S.ch=(a.find(p=>p.i>S.ch)||a[0]).i}}
+ S.r++;
+ S.L={r:S.r,k,ch:pid,pl,w,t,tie:w<0?ws.map(x=>x[0]):[]};
+ if(S.P.filter(p=>p.p.length).length<=1||(S.len&&S.r>=S.len))S.ph='over';
+ return S;
+}
+function winners(st){const m=Math.max(...st.P.map(p=>p.p.length));return m>0?st.P.filter(p=>p.p.length===m):[]}
+
+/* ---------- app state ---------- */
+let me=load('cmb-dev');if(typeof me!=='string'){me=rid(10);save('cmb-dev',me)}
+const G={mode:null,st:null,code:'',hostHere:null,ui:{g:'',seen:0,shown:'',sel:null,sent:'',quit:false}};
+const remembered=load('cmb-names'),rdk=load('cmb-deck');
+const F={deck:DECKS[rdk]?rdk:'countries',local:Array.isArray(remembered)&&remembered.length>=2?remembered.slice(0,6).map(clean):['','',''],host:[''],join:[''],len:{local:30,host:30}};
+const LENS=[[15,'Short','15 rounds'],[30,'Medium','30 rounds'],[0,'Full','until one wins all']];
+
+/* ---------- read aloud ---------- */
+let tts=null;
+const CL=window.claude;
+const INSIDE=!!(CL&&typeof CL.use==='function');
+const canSpeak=()=>!!tts||('speechSynthesis' in window);
+function fallbackSpeak(t){try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}}
+function speakCard(D,ci){const c=D.cards[ci];const t=c.n+'. '+D.stats.map(s=>s.l+': '+sayVal(s.f(c.v[s.k]))+(s.sayU?' '+s.sayU:'')).join('. ')+'.';
+ if(tts)tts.speak(t,{language:'en'}).catch(()=>fallbackSpeak(t));else fallbackSpeak(t)}
+
+/* ---------- connections ---------- */
+/* Inside Claude: the page's room. Anywhere else (e.g. GitHub Pages): PeerJS, no sign-in. */
+let room=null,roomState='wait',R=null,offConn=null,lookTimer=0;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+if(INSIDE){
+ CL.use('room').then(r=>{room=r?{kind:'room',r}:null;roomState=r?'ok':'none';updRoom()},()=>{roomState='none';updRoom()});
+ CL.use('tts').then(t=>{tts=t},()=>{});
+}else{
+ loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js').catch(()=>loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'))
+  .then(()=>{if(typeof window.Peer!=='function')throw 0;room={kind:'peer'};roomState='ok';updRoom()})
+  .catch(()=>{roomState='none';updRoom()});
+}
+function peerRoom(code,asHost){return new Promise((resolve,reject)=>{
+ const hid='callmybluff-v1-'+code.toLowerCase();
+ const opts={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
+ let pres={},hostPres=null,hostConn=null,closed=false,live=false,opened=false,tries=0;
+ const conns=new Map(),ls=[],cs=[];
+ const peer=asHost?new Peer(hid,opts):new Peer(opts);
+ const snap=()=>{const mine={peer:'me',presence:pres,sameTab:true};
+  if(asHost)return [...[...conns.values()].filter(e=>e.p).map(e=>({peer:e.c.peer,presence:e.p,sameTab:false})),mine];
+  return hostPres?[{peer:hid,presence:hostPres,sameTab:false},mine]:[mine]};
+ const fire=()=>{const ps=snap();for(const f of ls.slice()){try{f({peers:ps,joined:[],left:[],updated:[]})}catch(e){}}};
+ const setLive=v=>{if(v!==live){live=v;for(const f of cs.slice()){try{f(v)}catch(e){}}}};
+ const send=(c,o)=>{try{if(c&&c.open)c.send(o)}catch(e){}};
+ const okMsg=d=>d&&typeof d==='object'&&d.t==='p'&&d.p&&typeof d.p==='object';
+ function guestLink(c){
+  const e={c,p:null};conns.set(c.connectionId,e);
+  c.on('open',()=>send(c,{t:'p',p:pres}));
+  c.on('data',d=>{if(okMsg(d)){e.p=d.p;fire()}});
+  const gone=()=>{if(conns.delete(c.connectionId))fire()};
+  c.on('close',gone);c.on('error',gone);
+ }
+ function dial(){
+  if(closed)return;
+  const c=peer.connect(hid,{reliable:true});hostConn=c;let up=false;
+  c.on('open',()=>{up=true;tries=0;setLive(true);send(c,{t:'p',p:pres})});
+  c.on('data',d=>{if(okMsg(d)){hostPres=d.p;fire()}});
+  const lost=()=>{if(hostConn!==c)return;hostConn=null;hostPres=null;setLive(false);fire();if(!closed)setTimeout(dial,Math.min(5000,1500+500*tries++))};
+  c.on('close',lost);c.on('error',lost);
+  setTimeout(()=>{if(!up&&hostConn===c){try{c.close()}catch(e){}lost()}},9000);
+ }
+ peer.on('open',()=>{opened=true;if(asHost)setLive(true);else dial();resolve(api)});
+ peer.on('connection',c=>{if(asHost)guestLink(c);else try{c.close()}catch(e){}});
+ peer.on('disconnected',()=>{if(!closed)setTimeout(()=>{try{if(!closed&&peer.disconnected)peer.reconnect()}catch(e){}},1500)});
+ peer.on('error',err=>{const t=err&&err.type;
+  if(!opened){closed=true;try{peer.destroy()}catch(e){}reject({code:t==='unavailable-id'?'taken':'net'});return}
+  if(t==='peer-unavailable'&&!asHost){if(hostConn){const c=hostConn;hostConn=null;try{c.close()}catch(e){}}hostPres=null;setLive(false);fire();if(!closed)setTimeout(dial,3000)}
+ });
+ setTimeout(()=>{if(!opened&&!closed){closed=true;try{peer.destroy()}catch(e){}reject({code:'net'})}},15000);
+ const api={
+  presence:async patch=>{pres={...pres,...patch};for(const k in patch)if(patch[k]===null)delete pres[k];
+   if(asHost){for(const e of conns.values())send(e.c,{t:'p',p:pres})}else send(hostConn,{t:'p',p:pres});fire()},
+  onPeers:f=>{ls.push(f);setTimeout(fire,0);return()=>{const i=ls.indexOf(f);if(i>=0)ls.splice(i,1)}},
+  onConnection:f=>{cs.push(f);setTimeout(()=>f(live),0);return()=>{const i=cs.indexOf(f);if(i>=0)cs.splice(i,1)}},
+  leave:async()=>{closed=true;try{peer.destroy()}catch(e){}}};
+});}
+function updRoom(){
+ const s=$('#room-status');
+ s.textContent=roomState==='ok'?(INSIDE?'Ready. Every phone needs to open this same page in Claude, signed in.':'Ready. Every phone opens this same web page. It works best with everyone on the same Wi-Fi.'):roomState==='none'?(INSIDE?'Several phones only works when every phone opens this page in the Claude app or claude.ai, signed in. Pass-the-phone works anywhere.':'Could not load the connection helper. Check this phone is online, then reload the page.'):'Connecting…';
+ $('#b-host').disabled=$('#b-join').disabled=roomState!=='ok';
+ if(curView==='v-home')renderHome();
+}
+function okState(s){try{
+ if(!s||typeof s!=='object'||!Array.isArray(s.P)||s.P.length>8||!['lobby','play','over'].includes(s.ph))return null;
+ const D=DK(s),NC=D.cards.length;
+ const ci=x=>Number.isInteger(x)&&x>=0&&x<NC, pi=x=>Number.isInteger(x)&&x>=0&&x<s.P.length;
+ for(const p of s.P)if(typeof p.n!=='string'||typeof p.d!=='string'||!Array.isArray(p.p)||!p.p.every(ci))return null;
+ if(!Array.isArray(s.pot)||!s.pot.every(ci))return null;
+ if(s.ph!=='lobby'&&!pi(s.ch))return null;
+ if(s.L){const L=s.L;if(!D.sk.includes(L.k)||!pi(L.ch)||!Array.isArray(L.pl)||!L.pl.every(x=>Array.isArray(x)&&pi(x[0])&&ci(x[1]))||!(L.w===-1||pi(L.w))||!Array.isArray(L.tie))return null}
+ const S=clone(s);if(!DECKS[S.dk])S.dk='countries';S.P.forEach((p,i)=>{p.i=i;p.n=clean(p.n)||'Player '+(i+1)});return S;
+}catch(e){return null}}
+async function enter(code,asHost){
+ R=room.kind==='peer'?await peerRoom(code,asHost):await room.r.join('cmb-'+code.toLowerCase());
+ offConn&&offConn();
+ let t=0;offConn=R.onConnection(c=>{clearTimeout(t);if(c){G.offline=false;sig='';render()}else t=setTimeout(()=>{G.offline=true;sig='';render()},2500)},()=>{});
+ return R;
+}
+function publish(){if(G.mode!=='host')return;save('cmb-host',{code:G.code,st:G.st,t:Date.now()});R&&R.presence({a:'cmb',d:me,h:1,st:G.st}).catch(()=>{})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function hostGame(names,len,resume){
+ let code=resume?resume.code:rid(4,'ABCDEFGHJKLMNPQRSTUVWXYZ');
+ for(let i=0;;i++){
+  try{await enter(code,true);break}
+  catch(e){if(!(e&&e.code==='taken')||i>=5)throw e;if(resume)await wait(3000);else code=rid(4,'ABCDEFGHJKLMNPQRSTUVWXYZ')}
+ }
+ G.mode='host';G.code=code;G.hostHere=true;
+ G.st=resume?resume.st:{v:2,dk:F.deck,g:'',c:code,ph:'lobby',len,r:0,ch:0,pot:[],L:null,P:names.map((n,i)=>({i,n,d:me,p:[]}))};
+ R.onPeers(onPeersHost,()=>{});
+ publish();render();
+}
+function onPeersHost(chg){
+ if(G.mode!=='host')return;
+ let st=G.st,changed=false;
+ const guests=chg.peers.filter(p=>!p.sameTab&&p.presence&&p.presence.a==='cmb'&&!p.presence.h&&typeof p.presence.d==='string'&&p.presence.d!==me);
+ if(st.ph==='lobby'){
+  const want=[];const seen=new Set();
+  for(const p of guests){const d=p.presence.d.slice(0,24);if(seen.has(d))continue;seen.add(d);
+   const ns=(Array.isArray(p.presence.n)?p.presence.n:[]).map(clean).filter(Boolean).slice(0,4);for(const n of ns)want.push({n,d})}
+  const mineP=st.P.filter(p=>p.d===me).map(p=>({n:p.n,d:me}));
+  const keepOrder=st.P.filter(p=>p.d!==me).map(p=>p.d);
+  want.sort((a,b)=>{const ia=keepOrder.indexOf(a.d),ib=keepOrder.indexOf(b.d);return (ia<0?99:ia)-(ib<0?99:ib)});
+  const next=[...mineP,...want].map((p,i)=>({i,n:p.n,d:p.d,p:[]}));
+  if(JSON.stringify(next)!==JSON.stringify(st.P)){st.P=next;changed=true}
+ }else if(st.ph==='play'){
+  for(const p of guests){const x=p.presence.x;
+   if(x&&typeof x==='object'&&x.g===st.g&&x.r===st.r&&x.p===st.ch&&DK(st).sk.includes(x.k)&&st.P[x.p]&&st.P[x.p].d===p.presence.d){st=playRound(st,x.p,x.k);changed=true;break}}
+ }
+ if(changed){G.st=st;publish()}
+ render();
+}
+async function joinGame(code,names){
+ await enter(code,false);
+ G.mode='guest';G.code=code;G.st=null;G.hostHere=null;G.names=names;
+ save('cmb-guest',{code,names,t:Date.now()});
+ await R.presence({a:'cmb',d:me,n:names,x:null});
+ R.onPeers(onPeersGuest,()=>{});
+ clearTimeout(lookTimer);lookTimer=setTimeout(()=>{if(G.mode==='guest'&&!G.st){G.hostHere=false;render()}},room.kind==='peer'?10000:6000);
+ render();
+}
+function onPeersGuest(chg){
+ if(G.mode!=='guest')return;
+ const h=chg.peers.find(p=>!p.sameTab&&p.presence&&p.presence.a==='cmb'&&p.presence.h&&p.presence.st&&p.presence.st.c===G.code);
+ G.hostHere=!!h||(G.st?false:G.hostHere);
+ if(h){const s=okState(h.presence.st);if(s)G.st=s}
+ render();
+}
+function leaveRoom(){clearTimeout(lookTimer);if(R){R.leave().catch(()=>{});R=null}offConn&&offConn();offConn=null;G.offline=false}
+
+/* ---------- views ---------- */
+let curView='v-home',sig='';
+function show(id){if(curView===id)return;curView=id;for(const v of document.querySelectorAll('.view'))v.hidden=v.id!==id;window.scrollTo(0,0)}
+const mine=()=>G.mode==='local'?G.st.P:G.st.P.filter(p=>p.d===me);
+const controls=pid=>G.mode==='local'||(G.st.P[pid]&&G.st.P[pid].d===me);
+const needsCover=()=>G.mode==='local'||mine().length>1;
+const turnKey=()=>G.st.g+':'+G.st.r+':'+G.st.ch;
+
+function render(){
+ if(!G.mode){show('v-home');renderHome();return}
+ const st=G.st;
+ if(!st||st.ph==='lobby'||(G.mode==='guest'&&!mine().length)){show('v-lobby');renderLobby();return}
+ show('v-game');
+ const s=JSON.stringify([st,G.ui,G.hostHere,G.offline]);if(s===sig)return;sig=s;
+ renderGame();
+}
+function deckPill(){const D=DECKS[F.deck];for(const p of document.querySelectorAll('.deck-pill'))p.textContent=D.pic+' '+D.name+' deck'}
+function renderHome(){
+ $('#decks').innerHTML=Object.entries(DECKS).map(([k,D])=>`<button type="button" role="radio" aria-checked="${F.deck===k}" data-deck="${k}"><span class="dp" aria-hidden="true">${D.pic}</span><b>${D.name.replace('Football legends','Legends')}</b><small>${D.cards.length} cards</small></button>`).join('');
+ const opts=[['host',load('cmb-host')],['guest',load('cmb-guest')],['local',load('cmb-local')]].filter(([k,v])=>v&&(k==='local'?v.st&&v.st.ph==='play':Date.now()-v.t<6*3600e3));
+ opts.sort((a,b)=>b[1].t-a[1].t);
+ const b=$('#b-resume');const o=opts[0];
+ if(!o||(o[0]!=='local'&&roomState!=='ok')){b.hidden=true;return}
+ b.hidden=false;b.dataset.kind=o[0];
+ b.textContent=o[0]==='local'?'Resume the game on this phone':o[0]==='host'?'Resume hosting game '+o[1].code:'Rejoin game '+o[1].code;
+}
+function namesHTML(key,min){const list=F[key];return list.map((n,i)=>`<div class="nm"><input type="text" maxlength="14" value="${esc(n)}" placeholder="Player ${i+1}" aria-label="Player ${i+1} name" data-f="${key}" data-i="${i}" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button type="button" class="x" data-rm="${key}:${i}" aria-label="Remove player ${i+1}" ${list.length<=min?'disabled':''}>×</button></div>`).join('')}
+function renderForm(key){
+ const min=key==='local'?2:1;
+ $('#names-'+key).innerHTML=namesHTML(key,min);
+ const max=key==='local'?6:4;document.querySelector(`[data-add="${key}"]`).hidden=F[key].length>=max;
+ const seg=document.querySelector(`[data-len="${key}"]`);if(seg)seg.innerHTML=LENS.map(([v,a,b])=>`<button type="button" data-lenv="${key}:${v}" aria-pressed="${F.len[key]===v}">${a}<small>${b}</small></button>`).join('');
+ deckPill();
+}
+const namesFrom=key=>F[key].map((n,i)=>clean(n)||('Player '+(i+1)));
+function renderLobby(){
+ const st=G.st;
+ $('#lob-code').textContent=G.code||'····';
+ $('#lob-deck').innerHTML=st?`<span class="pill">${DK(st).pic} ${esc(DK(st).name)} deck</span>`:'';
+ let hint;
+ if(G.mode==='host')hint='On each other phone: open this page, tap "Play on several phones", then join with this code.';
+ else if(!st)hint=G.hostHere===false?'No game found with this code yet. Check the code, and that the host phone has this page open.':'Looking for the game…';
+ else if(st.ph!=='lobby'&&!mine().length)hint='This game has already started without this phone.';
+ else hint='You\'re in! Waiting for the host to start the game.';
+ $('#lob-hint').textContent=hint;
+ let list='';
+ if(st){const devs=[...new Set(st.P.map(p=>p.d))];list=devs.map((d,i)=>`<li><small>${d===me?'This phone':i===0?'Host phone':'Phone '+(i+1)}</small><b>${st.P.filter(p=>p.d===d).map(p=>esc(p.n)).join(', ')}</b></li>`).join('')}
+ $('#lob-list').innerHTML=list;
+ const bs=$('#b-start');bs.hidden=G.mode!=='host';
+ if(st&&G.mode==='host'){bs.disabled=st.P.length<2||st.P.length>6;bs.textContent=st.P.length<2?'Waiting for players…':st.P.length>6?'Too many players (max 6)':'Start game with '+st.P.length+' players'}
+}
+function cardHTML(D,ci,o={}){
+ const c=D.cards[ci],col=D.col[c.grp]||'#3561d0';
+ const rows=D.stats.map(s=>{
+  const sub=(c.notes&&c.notes[s.k])||s.sub;
+  const w=Math.max(4,Math.round(D.pct[s.k][ci]*100));
+  const inner=`${IC[s.k]}<span class="lb">${esc(s.l)}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="vl">${esc(s.f(c.v[s.k]))}</span><span class="br"><i style="width:${w}%"></i></span>`;
+  return o.pick?`<li><button type="button" class="st${o.sel===s.k?' on':''}" data-s="${s.k}" aria-pressed="${o.sel===s.k}">${inner}</button></li>`:`<li><div class="st">${inner}</div></li>`;
+ }).join('');
+ return `<article class="card" style="--rc:${col}"><header class="chd"><span class="fl" aria-hidden="true">${c.pic}</span><span class="cn"><b>${esc(c.n)}</b><small>${esc(c.sub)}</small></span>${canSpeak()?`<button type="button" class="say" data-say="${ci}" aria-label="Read this card out loud">${IC.say}</button>`:''}</header><ul class="rows">${rows}</ul></article>`;
+}
+function roundLabel(st,n){return st.len?`Round ${Math.min(n,st.len)} of ${st.len}`:`Round ${n}`}
+function renderGame(){
+ const st=G.st,main=$('#g-main');
+ if(G.ui.g!==st.g)G.ui={g:st.g,seen:0,shown:'',sel:null,sent:'',quit:false};
+ const L=st.L;
+ const pot=st.pot.length?`<span class="chip pot"><b>Middle</b><em>${st.pot.length}</em></span>`:'';
+ const chips=st.P.map(p=>`<span class="chip${st.ph==='play'&&p.i===st.ch?' on':''}${p.p.length?'':' out'}"><b>${esc(p.n)}${G.mode!=='local'&&p.d===me?' (you)':''}</b><em>${p.p.length}</em></span>`).join('');
+ $('#g-bar').innerHTML=`<div class="chips">${chips}${pot}</div><div class="meta"><span>${roundLabel(st,L&&L.r>G.ui.seen?L.r:st.ph==='over'?st.r:st.r+1)}</span>${G.mode!=='local'?`<span>Code ${esc(G.code)}</span>`:''}<button class="lnk" data-act="quit">${G.ui.quit?'Tap again to quit':'Quit'}</button></div>${G.offline?'<p class="warn">Reconnecting…</p>':''}`;
+ if(L&&L.r>G.ui.seen){main.innerHTML=revealHTML();return}
+ if(st.ph==='over'){main.innerHTML=overHTML();return}
+ const p=st.P[st.ch];
+ if(controls(st.ch)){
+  if(needsCover()&&G.ui.shown!==turnKey()){main.innerHTML=coverHTML(p);return}
+  main.innerHTML=chooseHTML(p);return;
+ }
+ main.innerHTML=waitHTML(p);
+}
+function coverHTML(p){const local=G.mode==='local';
+ return `<div class="cover"><p class="kick">${local?'Pass the phone to':'Next on this phone'}</p><h2 class="big">${esc(p.n)}</h2><p>${local?'Everyone else, no peeking!':'Hand it to '+esc(p.n)+'. No peeking!'}</p><div class="cback" aria-hidden="true">?</div><div class="stack"><button class="btn" data-act="show">I'm ${esc(p.n)}. Show my card</button></div></div>`}
+function chooseHTML(p){
+ const D=DK(G.st),sel=G.ui.sel,sending=G.mode==='guest'&&G.ui.sent===turnKey();
+ return `<div class="choose"><h2 style="font-size:28px;margin:2px 0 12px">${esc(p.n)}, pick a stat</h2>${cardHTML(D,p.p[0],{pick:!sending,sel})}<div class="act">${sending?'<p class="hint" style="text-align:center">Sent. Waiting for the host…</p>':`<button class="btn" data-act="play" ${sel?'':'disabled'}>${sel?'Play '+esc(D.sb[sel].l):'Tap a stat to choose it'}</button>`}${needsCover()&&!sending?'<button class="btn ghost" data-act="hide">Hide my card</button>':''}</div></div>`}
+function waitHTML(p){
+ const st=G.st,m=mine(),one=m.length===1&&m[0].p.length?m[0]:null;
+ const hostGone=G.mode==='guest'&&G.hostHere===false;
+ const shared=m.length>1&&m.some(x=>x.p.length);
+ return `<div class="wait"><h2 style="font-size:30px;margin-top:20px">${esc(p.n)} is picking a stat…</h2>${hostGone?'<p class="warn">Waiting for the host phone to come back…</p>':''}${one?`<p class="hint">Your next card</p>${cardHTML(DK(st),one.p[0])}`:shared?`<div class="cback" aria-hidden="true">?</div><p class="hint">${m.map(x=>esc(x.n)).join(' and ')} share this phone, so cards stay hidden until it's your turn.</p>`:m.length&&!m.some(x=>x.p.length)?'<p class="hint">Out of cards. Cheer the others on!</p>':''}</div>`}
+function revealHTML(){
+ const st=G.st,D=DK(st),L=st.L,s=D.sb[L.k];
+ const rows=L.pl.map(([pid,ci])=>({pid,ci,v:D.cards[ci].v[L.k]})).sort((a,b)=>b.v-a.v);
+ const items=rows.map(x=>{const c=D.cards[x.ci],win=x.pid===L.w,tied=L.tie.includes(x.pid);
+  return `<li class="rv${win?' win':''}${tied?' tied':''}" style="--rc:${D.col[c.grp]||'#3561d0'}"><span class="fl" aria-hidden="true">${c.pic}</span><span class="rn"><b>${esc(c.n)}</b><small>${esc(st.P[x.pid].n)}</small></span><span class="rvv">${esc(s.full(x.v))}</span><span class="br"><i style="width:${Math.max(4,Math.round(D.pct[L.k][x.ci]*100))}%"></i></span>${win?'<span class="crown">Winner</span>':''}</li>`}).join('');
+ const res=L.w>=0?`${esc(st.P[L.w].n)} wins ${L.t} cards!`:`Draw! ${L.t} cards go in the middle.`;
+ const after=L.w<0&&st.ph==='play'?`<p class="hint">${esc(st.P[st.ch].n)} picks again. The next winner takes the middle too.</p>`:'';
+ const next=st.ph==='over'?'See who won':G.mode==='local'?`Next: ${esc(st.P[st.ch].n)}'s turn`:'OK';
+ return `<div class="rev"><h2>${esc(st.P[L.ch].n)} picked <span class="pk">${IC[L.k]}${esc(s.l)}</span></h2><ol class="rvl">${items}</ol><p class="res">${res}</p>${after}<div class="act"><button class="btn" data-act="next">${next}</button></div></div>`;
+}
+function overHTML(){
+ const st=G.st,ws=winners(st),ranked=[...st.P].sort((a,b)=>b.p.length-a.p.length);
+ const t=ws.length===1?esc(ws[0].n)+' wins!':ws.length>1?'Draw between '+ws.map(w=>esc(w.n)).join(' and ')+'!':'It\'s a draw!';
+ return `<div class="over"><p class="kick">Game over</p><h2 class="big">${t}</h2><ol class="rank">${ranked.map((p,i)=>`<li><span>${i+1}</span><b>${esc(p.n)}</b><em>${p.p.length} cards</em></li>`).join('')}</ol><div class="stack">${G.mode!=='guest'?'<button class="btn" data-act="again">Play again</button>':'<p class="hint">The host can start a new game.</p>'}<button class="btn ghost" data-act="home">Back to start</button></div></div>`}
+
+/* ---------- actions ---------- */
+function goHome(){
+ if(G.mode==='host'){drop('cmb-host');leaveRoom()}
+ if(G.mode==='guest'){drop('cmb-guest');leaveRoom()}
+ if(G.mode==='local')drop('cmb-local');
+ G.mode=null;G.st=null;G.code='';sig='';render();
+}
+function commit(){if(G.mode==='local')save('cmb-local',{st:G.st,t:Date.now()});if(G.mode==='host')publish();render()}
+function submit(){
+ const st=G.st,k=G.ui.sel;if(!k||!DK(st).sk.includes(k)||st.ph!=='play'||!controls(st.ch))return;
+ if(G.mode==='guest'){G.ui.sent=turnKey();R&&R.presence({x:{g:st.g,r:st.r,p:st.ch,k}}).catch(()=>{});sig='';render();return}
+ G.st=playRound(st,st.ch,k);G.ui.sel=null;commit();
+}
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.f){F[t.dataset.f][+t.dataset.i]=t.value}
+ if(t.id==='code-in'){t.value=t.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)}
+});
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t||t.disabled)return;
+ const d=t.dataset;
+ if(d.act!=='quit'&&G.ui.quit){G.ui.quit=false;sig=''}
+ if(d.say!=null){if(G.st)speakCard(DK(G.st),+d.say);return}
+ if(d.deck){F.deck=d.deck;save('cmb-deck',d.deck);renderHome();return}
+ if(d.s&&G.st){G.ui.sel=d.s;sig='';render();return}
+ if(d.add){F[d.add].push('');renderForm(d.add);const ins=document.querySelectorAll(`#names-${d.add} input`);ins[ins.length-1].focus();return}
+ if(d.rm){const[k,i]=d.rm.split(':');F[k].splice(+i,1);renderForm(k);return}
+ if(d.lenv){const[k,v]=d.lenv.split(':');F.len[k]=+v;renderForm(k);return}
+ if(d.tab){const host=d.tab==='host';$('#t-host').setAttribute('aria-selected',host);$('#t-join').setAttribute('aria-selected',!host);$('#p-host').hidden=!host;$('#p-join').hidden=host;return}
+ switch(d.act){
+  case 'home':goHome();return;
+  case 'show':G.ui.shown=turnKey();G.ui.sel=null;sig='';render();window.scrollTo(0,0);return;
+  case 'hide':G.ui.shown='';G.ui.sel=null;sig='';render();return;
+  case 'play':submit();return;
+  case 'next':G.ui.seen=G.st.L.r;G.ui.sel=null;sig='';render();window.scrollTo(0,0);return;
+  case 'again':if(G.mode==='guest')return;G.st=newGame(G.st.P.map(p=>({n:p.n,d:p.d})),G.st.len,G.code,G.st.dk);commit();return;
+  case 'quit':if(G.ui.quit){goHome()}else{G.ui.quit=true;sig='';render()}return;
+ }
+ if(t.id==='b-local'){renderForm('local');show('v-setup');return}
+ if(t.id==='b-online'){renderForm('host');renderForm('join');updRoom();show('v-online');return}
+ if(t.id==='b-deal'){const names=namesFrom('local');save('cmb-names',F.local.map(clean));G.mode='local';G.code='';G.st=newGame(names.map(n=>({n})),F.len.local,'',F.deck);sig='';commit();return}
+ if(t.id==='b-host'){if(!room)return;t.disabled=true;$('#host-err').textContent='';
+  try{await hostGame(namesFrom('host'),F.len.host)}catch(err){$('#host-err').textContent='Could not create the game. Check this phone is online and try again.'}t.disabled=false;return}
+ if(t.id==='b-join'){if(!room)return;const code=$('#code-in').value.toUpperCase();if(!/^[A-Z]{4}$/.test(code)){$('#join-err').textContent='Type the 4-letter code from the host phone.';return}
+  t.disabled=true;$('#join-err').textContent='';
+  try{await joinGame(code,namesFrom('join'))}catch(err){$('#join-err').textContent='Could not join. Check the code and that this phone is online.'}t.disabled=false;return}
+ if(t.id==='b-start'){if(G.mode!=='host'||G.st.P.length<2||G.st.P.length>6)return;G.st=newGame(G.st.P.map(p=>({n:p.n,d:p.d})),G.st.len,G.code,G.st.dk);commit();return}
+ if(t.id==='b-resume'){const k=d.kind;
+  if(k==='local'){const v=load('cmb-local');if(v&&v.st){G.mode='local';G.st=v.st;if(!DECKS[G.st.dk])G.st.dk='countries';sig='';render()}return}
+  if(!room)return;t.disabled=true;
+  try{if(k==='host'){const v=load('cmb-host');if(v){if(!DECKS[v.st.dk])v.st.dk='countries';await hostGame(null,0,v)}}else{const v=load('cmb-guest');if(v)await joinGame(v.code,v.names)}}catch(err){}
+  t.disabled=false;return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code-in')$('#b-join').click()});
+updRoom();render();
+}
+</script>
+</body>
+</html>
